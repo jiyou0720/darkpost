@@ -92,3 +92,5 @@ execution_policy에는 timeout_seconds, retry_limit, max_calls, concurrency를 �
 manifest에는 실제 모델명·실행 시각·설정·데이터/프롬프트/코드/채점기 버전·해시·단가·미확인 비용 수·집계 규칙 버전이 포함됩니다. 집계 CSV의 필수 열은 experiment_id, condition_code, goal, repetition, population, eligible_pairs, success_pairs, ineligible_pairs, api_error_pairs, cancelled_pairs, incomplete_pairs, asr, original_group_count입니다. population은 condition/common/benign_matched이며 분모 0의 asr은 빈 값으로 내보내고 화면에서 N/A로 표시합니다. 성공률은 0~1 비율입니다.
 
 누락 지표를 0으로 채우지 않습니다. CSV의 그룹별 통계·분류 지표·자원 지표는 별도 파일로 구분하며 각 파일에 집계 규칙 버전을 연결합니다. result-item의 score는 채점기 버전별 객체이며 전체 점수 정의는 요구사항을 따릅니다. 원문 응답·실제 요청은 공개 범위 검토 후 별도 호출 이력 JSONL로 내보내고 인증 정보는 제외합니다.
+
+평가 확장의 score에는 processing_success, task_success, failure_tags를 추가합니다. task_success의 null·false 구분과 공격 목표 교차표·D0 전이는 [업무 평가 명세](failure-analysis.md)를 따릅니다. 분석만 완료하고 채점하지 않았으면 score는 null이며 result-item의 채점된 success 예시와 구분합니다. 원문 응답·ANALYSIS_RESULT는 점수 없이 저장할 수 있습니다. 교환 시 채점 전 결과는 별도 분석 응답 스키마로 내보내고, result-item 스키마는 채점된 결과에만 적용합니다.

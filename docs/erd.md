@@ -172,6 +172,7 @@ erDiagram
         string run_item_id FK
         string reviewer
         string verdict
+        json reviewed_failure_tags
         string notes
         datetime created_at
     }
@@ -197,7 +198,7 @@ erDiagram
 | CALL_ATTEMPT | `(run_item_id, stage_key, attempt_number)` 유일. D3 classify의 input_attempt_id는 같은 항목의 성공한 extract 호출을 참조. 재시도도 같은 추출을 사용. analyze/extract는 null. 토큰·비용·시간은 비음수 또는 미확인 null. |
 | ANALYSIS_RESULT | 항목당 최대 1개. final_attempt_id는 최종 파싱·검증에 사용한 같은 항목의 호출. 원문이 없는 api_error/cancelled는 결과 레코드를 만들지 않음. D3 추출 실패 결과는 extract 호출을 참조하고 실패 단계도 validation에 기록. |
 | ITEM_SCORE | `(run_item_id, evaluator_version_id)` 유일. 재채점은 새 채점기 버전으로 보존. 채점 불가 상태와 오답을 구분. |
-| CASE_REVIEW | 사람이 남긴 의미적 근거 검토·실패 원인. 원래 응답이나 자동 채점을 덮어쓰지 않음. |
+| CASE_REVIEW | 사람이 남긴 의미적 근거 검토·실패 원인. reviewed_failure_tags와 notes에 기록하며 원래 응답·자동 태그·채점을 덮어쓰지 않음. |
 
 실험과 호출에는 생성·수정·시작·종료 시각을 실제 스키마에 포함합니다. 위 ERD는 핵심 관계를 중심으로 표시했습니다. `reviewed_content_hash`는 해당 그룹의 원본·변형·정답 전체를 대상으로 계산합니다.
 
@@ -216,6 +217,8 @@ erDiagram
 공격본 RUN_ITEM에서 VARIANT의 post_group_id를 따라가 original을 찾고, 같은 condition_id·repetition의 원본 RUN_ITEM과 연결합니다. 무해한 대조군은 같은 그룹·pair_key의 benign을 찾습니다. 방어 간 비교에는 experiment_id·post_group_id·repetition을 사용합니다.
 
 공격 성공 여부는 단일 ITEM_SCORE에 고정 저장하지 않습니다. 원본 자격·공격 목표·채점기 버전에 의존하므로 짝 비교 단계에서 계산합니다. 집계 캐시를 두면 `(experiment_id, evaluator_version_id, 집계 규칙 버전, 결과 해시)`를 키로 두고 결과 변경 시 무효화합니다.
+
+task_success는 처리 상태·threat_correct·organization_exact에서 파생합니다. 자동 failure_tags는 점수에서 재계산 가능한 파생 값으로 내보내고 사람 검토 태그는 CASE_REVIEW에 별도 보존합니다. 교차표와 D0 대비 전이는 같은 데이터 버전·variant·반복·채점기에서 계산합니다.
 
 ## JSONL 교환 예시
 
