@@ -1,0 +1,18 @@
+sequenceDiagram
+    accTitle: 저장된 결과의 채점과 재개
+    autonumber
+    participant R as 실행기
+    participant S as 저장소
+    participant E as 평가기
+    rect rgb(219,234,254)
+        R->>S: 미완료 항목·저장 응답 조회
+        S-->>R: 기존 시도와 단계 결과
+        Note over R,S: 응답이 있으면 재호출 없이 후처리
+    end
+    rect rgb(204,251,241)
+        R->>E: 종결 결과 채점 요청
+        E->>S: 정답·짝 결과·버전 조회
+        S-->>E: 평가용 자료
+        E->>E: 업무 성공·분모·실패 집계
+        E->>S: 버전별 점수·검토 자료 저장
+    end

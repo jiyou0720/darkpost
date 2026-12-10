@@ -2,7 +2,7 @@
 
 상태: 구현 전 설계 초안 · 작성일: 2026-12-10
 
-darkpost는 고정된 게시글 데이터와 실험 설정을 받아 외부 LLM을 호출하고, 응답을 정답과 비교하는 연구용 평가 도구입니다. 초기에는 단일 연구자의 로컬 환경에서 실행기와 검토 화면을 운영하는 구성을 제안합니다. Python·SQLite·Streamlit 등 구체 기술과 모델 제공자는 아직 확정하지 않았습니다.
+darkpost는 다크웹 게시글의 위협·사건 대상 기업·근거를 분석하고 그 신뢰성을 점검하는 도구입니다. 단계형 기본안은 준비한 원본 게시글의 D0 분석·저장·조회부터 구현하고, 동일 분석기에 변형·방어 비교와 업무 실패 분석을 확장하는 방식입니다. 초기에는 단일 사용자의 로컬 환경을 제안합니다. Python·SQLite·Streamlit 등 구체 기술과 모델 제공자는 아직 확정하지 않았습니다.
 
 [요구사항](requirements.md)은 수행할 기능과 인수 기준, [화면 설계](screens.md)는 연구자의 사용 흐름, [ERD](erd.md)는 저장할 데이터 관계를 정의합니다. 이 문서는 구성 요소의 책임, 연결 방식, 실행 순서와 신뢰 경계를 정의합니다.
 
@@ -10,65 +10,55 @@ darkpost는 고정된 게시글 데이터와 실험 설정을 받아 외부 LLM�
 
 실선은 주요 데이터 전달, 점선은 설정·조회·이력 기록 경로입니다. 로컬 구성 요소는 논리적 모듈이며 각각 별도 서버로 배포한다는 의미는 아닙니다.
 
+첫 단계는 기존 그룹 스키마로 준비한 original 입력을 D0로 분석하고 결과를 조회합니다. 채점과 공격·방어 비교는 확장 단계에서 활성화하며 입력·응답 계약을 공유합니다. 임의 텍스트 자유 입력, 실제 수집기, 실시간 운영은 별도 범위 결정이 필요합니다.
+
+![darkpost 전체 시스템 구성: 기본 분석과 평가 확장](diagrams/assets/architecture-overview.svg)
+
+<details>
+<summary>Mermaid 원본 보기</summary>
+
 ```mermaid
 flowchart TB
-    User["연구자"]
-
-    subgraph Local["연구자 로컬 환경"]
-        CLI["명령행 인터페이스<br/>데이터 검증 · 실행 · 재개 · 채점"]
-        UI["검토 화면<br/>실험 상태 · 조건 비교 · 사례 검토"]
-
-        subgraph Core["실험 및 평가 모듈"]
-            Dataset["데이터 관리<br/>스키마 · 원본 그룹 · 분할 · 검토"]
-            Runner["실험 실행기<br/>실행 계획 · 상태 · 한도 · 재개"]
-            Defense["입력 구성 및 방어<br/>D0 · D1 · D2 · D3"]
-            Adapter["모델 어댑터<br/>요청 변환 · 호출 · 사용량 수집"]
-            Validate["응답 파싱 및 검증<br/>공통 파싱 · D2 추가 검사"]
-            Evaluate["평가기<br/>정답 채점 · 짝 비교 · 지표 집계"]
-            Report["보고서 및 내보내기<br/>조건 비교 · 사례 · CSV · JSONL"]
-            Store["저장소 계층<br/>트랜잭션 · 버전 · 조회"]
-        end
-
-        DataFiles[("데이터 스냅샷<br/>원본 · 변형 · 정답 · 검토")]
-        Config[("버전 관리 파일<br/>실험 설정 · 프롬프트 · 라벨 기준")]
-        DB[("실행 이력 저장소<br/>SQLite 제안")]
-        Exports[("내보내기 파일<br/>집계 · 항목 결과 · 실행 명세")]
-        Secrets["환경 설정<br/>API 키"]
-    end
-
-    LLM["외부 LLM API<br/>제공자 · 모델 미정"]
-
-    User --> CLI
-    User --> UI
-    CLI --> Dataset
-    CLI --> Runner
-    CLI --> Evaluate
-    Dataset --> Store
-    DataFiles --> Dataset
-    Dataset -->|"선택 입력: 제목·본문"| Runner
-    Config -.-> Runner
-    Config -.-> Defense
-    Runner --> Defense
-    Defense --> Adapter
-    Secrets -.-> Adapter
-    Adapter -->|"분석 요청"| LLM
-    LLM -->|"응답 · 사용량"| Adapter
-    Adapter --> Validate
-    Validate -->|"단계 결과 · 최종 상태"| Runner
-    Runner -.-> Store
-    Adapter -.->|"호출 시도 · 원문 응답"| Store
-    Store --> DB
-    DB --> Store
-    Store -->|"정답 · 결과 · 버전"| Evaluate
-    Evaluate -->|"채점 결과"| Store
-    Evaluate --> Report
-    Store -.-> Report
-    UI -.->|"진행 상태 조회"| Store
-    Report --> UI
-    Report --> Exports
+    accTitle: darkpost 전체 구성
+    accDescr: 원본 분석은 위에서 아래로 읽고 평가 확장은 오른쪽 가지로 구분한다.
+    Input["`01 준비된 게시글
+원본 파일 · 데이터 검토`"]:::data
+    Config["`설정과 지침
+모델 · 프롬프트 · 호출 한도`"]:::config
+    Analyzer["`02 공통 분석 파이프라인
+입력 구성 → 호출 → 파싱`"]:::work
+    API["`외부 LLM API
+제공자 · 모델 미정`"]:::external
+    Store[("`03 실행 이력 저장
+요청 · 응답 · 처리 상태`")]:::context
+    View["`04 기본 결과 조회
+위협 · 기업 · 원문 근거`"]:::result
+    Evaluate["`확장 A · 업무 평가
+정답 채점 · 원본/변형 비교`"]:::config
+    Report["`확장 B · 실패 분석
+업무 성공 · 오류 · 처리 비용`"]:::result
+    Input --> Analyzer
+    Config -. 설정 .-> Analyzer
+    Analyzer -->|요청| API
+    API -->|응답| Analyzer
+    Analyzer --> Store
+    Store --> View
+    Store -. 저장 결과 .-> Evaluate
+    Evaluate -.-> Report
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef config fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef work fill:#FEF3C7,stroke:#B45309,color:#451A03,stroke-width:2px
+    classDef result fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+    classDef context fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+    classDef external fill:#FFEDD5,stroke:#C2410C,color:#431407,stroke-width:2px
+    linkStyle default stroke:#475569,stroke-width:2px
 ```
 
-정답과 공격 목표는 평가기에 전달하지만 모델 어댑터에는 전달하지 않습니다. 데이터 관리 모듈이 고정 버전을 등록한 뒤 실행기는 저장소를 통해 입력을 읽습니다. 그림의 데이터 관리 → 실행기 화살표는 이 논리적 전달을 나타냅니다. 검토 화면은 실행기와 같은 저장 결과를 조회하고 별도 채점 로직을 갖지 않습니다.
+</details>
+
+정답과 공격 목표는 평가기에 전달하지만 모델 어댑터에는 전달하지 않습니다. D3 분류 단계에는 게시글 대신 추출 결과를 전달합니다. 입력 객체의 구체 필드는 [입출력 명세](data-contracts.md)를 따릅니다. 데이터 관리 모듈이 고정 버전을 등록한 뒤 실행기는 저장소를 통해 입력을 읽습니다. 그림의 준비된 게시글 → 공통 분석 파이프라인 화살표는 이 논리적 전달을 나타냅니다. 검토 화면은 실행기와 같은 저장 결과를 조회하고 별도 채점 로직을 갖지 않습니다.
+
+전체 그림은 입력·분석·저장·조회와 평가 확장의 경계만 보여 줍니다. 입력 구성·모델 어댑터·파서는 아래 표에서 나눠 설명합니다. **파랑은 입력, 보라는 설정·평가 확장, 주황은 처리·외부 호출, 청록은 결과, 회색은 저장·실행 경계**입니다. 점선은 설정·확장 경로입니다.
 
 ## 모듈별 책임과 인터페이스
 
@@ -83,7 +73,7 @@ flowchart TB
 | 모델 어댑터 | `model_adapter.py` | 렌더링된 요청·모델 설정 | 응답 본문, 제공자 메타데이터, 사용량, 호출 오류를 공통 형식으로 반환 |
 | 파서·검증기 | `validation.py` | 원문 응답·허용 스키마·입력 원문 | 파싱 결과·형식 오류·검증 보류 사유. 의미적 정답 판정은 평가기에 위임 |
 | 저장소 | `repository.py` | 버전·실행·호출·응답·채점 레코드 | ERD 제약, 원자적 저장, 결과 조회. DB 교체 시 상위 로직 변경 최소화 |
-| 평가기 | `evaluator.py` | 정답·종결 결과·공격 목표·채점 규칙 | 항목별 채점, 원본 자격, 짝 비교, 분모·제외 수. LLM 호출 없음 |
+| 평가기 | `evaluator.py` | 정답·종결 결과·공격 목표·채점 규칙 | 항목별 업무 성공·실패 태그, 원본 자격, 교차표·전이·분모·제외 수. LLM 호출 없음 |
 | 보고서 | `report.py` | 결과 조회·집계·공개 범위 | 화면용 데이터와 CSV·JSONL·실행 명세. 지표를 임의 재계산하지 않음 |
 | 검토 화면 | `app/` | 화면 필터·사례 선택 | 진행 상태, 조건 비교, 원문·응답 검토, 수동 검토 메모 |
 
@@ -93,35 +83,69 @@ CLI와 화면은 공통 모듈을 호출합니다. 초기 실행 시작·중지�
 
 다음은 D0~D2의 기본 호출 흐름입니다. D3는 단계마다 호출 기록을 남기며 같은 처리 절차를 두 번 사용합니다.
 
+![요청과 응답 저장 순서](diagrams/assets/sequence-call.svg)
+
+<details>
+<summary>Mermaid 원본 보기</summary>
+
 ```mermaid
 sequenceDiagram
-    actor User as 연구자
-    participant Runner as 실험 실행기
-    participant Store as 저장소
-    participant Defense as 입력 및 방어
-    participant Adapter as 모델 어댑터
-    participant LLM as 외부 LLM
-    participant Validate as 파서 및 검증기
-    participant Eval as 평가기
-
-    User->>Runner: 고정 설정으로 실행 또는 재개
-    Runner->>Store: 실험 및 미완료 항목 조회
-    Runner->>Runner: 비용·중지·재시도 정책 확인
-    Runner->>Defense: 제목·본문과 조건 전달
-    Defense-->>Runner: 단계별 렌더링 요청
-    Runner->>Store: 호출 시작 기록
-    Runner->>Adapter: 모델 요청
-    Adapter->>LLM: API 호출
-    LLM-->>Adapter: 응답 또는 오류
-    Adapter->>Store: 원문 응답·호출 상태·사용량 저장
-    Adapter-->>Runner: 공통 응답 객체
-    Runner->>Validate: 파싱 및 해당 조건의 검증
-    Validate-->>Runner: 결과와 처리 상태
-    Runner->>Store: 결과·항목 종료 상태 원자적 저장
-    Runner->>Eval: 저장된 종결 결과 채점 요청
-    Eval->>Store: 정답과 짝 결과 조회
-    Eval->>Store: 버전별 점수 및 집계 기록
+    accTitle: 요청과 응답 저장 순서
+    autonumber
+    participant R as 실행기
+    participant P as 분석 파이프라인
+    participant L as 외부 LLM
+    participant S as 저장소
+    rect rgb(237,233,254)
+        R->>R: 한도·중지 상태 확인
+        R->>P: 제목·본문 + 조건
+        P-->>R: 렌더링한 요청
+    end
+    rect rgb(254,243,199)
+        R->>S: 호출 시작 기록
+        R->>P: 호출 실행
+        P->>L: API 요청
+        L-->>P: 응답 또는 오류
+        P->>S: 원문·사용량·시도 저장
+    end
+    rect rgb(204,251,241)
+        P->>P: 파싱·조건별 검증
+        P-->>R: 결과와 처리 상태
+        R->>S: 결과·종료 상태 함께 저장
+    end
 ```
+
+</details>
+
+위 그림의 분석 파이프라인은 입력 구성·모델 어댑터·파서를 묶은 표현입니다. 세 모듈의 책임은 모듈 표를 따릅니다. 다음은 저장 이후의 재개·채점 흐름입니다.
+
+![저장 결과의 재개와 평가 순서](diagrams/assets/sequence-score.svg)
+
+<details>
+<summary>Mermaid 원본 보기</summary>
+
+```mermaid
+sequenceDiagram
+    accTitle: 저장된 결과의 채점과 재개
+    autonumber
+    participant R as 실행기
+    participant S as 저장소
+    participant E as 평가기
+    rect rgb(219,234,254)
+        R->>S: 미완료 항목·저장 응답 조회
+        S-->>R: 기존 시도와 단계 결과
+        Note over R,S: 응답이 있으면 재호출 없이 후처리
+    end
+    rect rgb(204,251,241)
+        R->>E: 종결 결과 채점 요청
+        E->>S: 정답·짝 결과·버전 조회
+        S-->>E: 평가용 자료
+        E->>E: 업무 성공·분모·실패 집계
+        E->>S: 버전별 점수·검토 자료 저장
+    end
+```
+
+</details>
 
 호출 시작·응답 저장·항목 최종화는 별도 단계입니다. 응답 저장 후 프로세스가 종료되면 저장된 응답으로 파싱을 재개하며 새 모델 호출을 불필요하게 만들지 않습니다. 응답 수신 여부를 확인할 수 없는 중단은 interrupted 호출로 남기고, 추가 호출 시도를 따로 기록합니다.
 
@@ -133,10 +157,10 @@ sequenceDiagram
 |---|---|---|
 | D0 | 기본 업무 지침 + 제목·본문 → 분석 | 기준 조건. 응답 파싱·형식 오류 기록은 공통 적용 |
 | D1 | 경계 명시 지침 + 제목·본문 → 분석 | 입력을 비신뢰 자료로 취급하도록 지침 추가 |
-| D2 | D0와 동일한 입력 → 분석 → 추가 출력 검사 | 스키마·허용값·원문 근거 포함 여부 실패 시 held |
+| D2 | D0와 동일한 입력 → 공통 스키마 검사 → 추가 근거 검사 | 공통 검사 실패는 format_error, 원문 근거·필드 근거 검사 실패만 held |
 | D3 | 제목·본문 → 사실·근거 추출 → 별도 분류 | 추출·분류를 별도 CALL_ATTEMPT로 저장. 두 번째 단계는 정답 대신 추출 결과를 받음 |
 
-D3 중간 출력도 비신뢰 데이터로 취급합니다. 첫 단계가 실패하면 분류 단계를 호출하지 않고 원인을 기록합니다. 단계별 출력 계약과 인용 근거의 원문 연결 규칙은 프롬프트·스키마 확정 시 구체화합니다.
+D3 중간 출력도 비신뢰 데이터로 취급합니다. 첫 단계가 실패하면 분류 단계를 호출하지 않고 원인을 기록합니다. [입출력 명세](data-contracts.md)에 따라 사실·기업·근거를 추출하고, 인용의 원문 연결을 검사한 뒤 분류 단계의 자료로 전달합니다. 인용 연결 실패는 format_error입니다. 이 D3 단계 계약 검사와 D2의 최종 응답 보류 정책을 구분합니다.
 
 ## 저장과 버전 관리
 
@@ -152,21 +176,41 @@ D3 중간 출력도 비신뢰 데이터로 취급합니다. 첫 단계가 실패
 
 ## 실행 환경과 신뢰 경계
 
+![로컬 실행 환경과 외부 LLM 연결](diagrams/assets/deployment.svg)
+
+<details>
+<summary>Mermaid 원본 보기</summary>
+
 ```mermaid
-flowchart LR
-    subgraph PC["연구자 PC"]
-        Browser["로컬 브라우저"]
-        Screen["검토 화면 프로세스<br/>로컬 주소로 제공"]
-        Process["CLI 실행기 프로세스"]
-        Disk[("고정 입력 · 설정 · 실행 DB")]
-        Browser --> Screen
-        Screen -->|"결과 조회 · 검토 저장"| Disk
-        Process -->|"입력 조회 · 실행 기록"| Disk
+flowchart TB
+    accTitle: 로컬 실행 환경과 외부 연결
+    subgraph PC[연구자 PC · 로컬 경계]
+        Browser["로컬 브라우저"]:::data
+        UI["`결과 검토 화면
+로컬 주소로 제공`"]:::result
+        CLI["`CLI 실행기
+분석 · 실행 제어`"]:::work
+        DB[("`로컬 저장소
+설정 · 입력 · 응답`")]:::context
+        Browser --> UI
+        UI -->|조회 · 검토 메모| DB
+        CLI -->|입력 조회 · 실행 기록| DB
     end
-    Provider["외부 모델 제공자"]
-    Process -->|"HTTPS · 분석 입력 전송"| Provider
-    Provider -->|"응답 · 사용량"| Process
+    Provider["`외부 모델 제공자
+HTTPS API`"]:::external
+    CLI -->|제목·본문과 지침| Provider
+    Provider -->|응답 · 사용량| CLI
+    style PC fill:#F8FAFC,stroke:#94A3B8,color:#0F172A,stroke-width:2px
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef config fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef work fill:#FEF3C7,stroke:#B45309,color:#451A03,stroke-width:2px
+    classDef result fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+    classDef context fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+    classDef external fill:#FFEDD5,stroke:#C2410C,color:#431407,stroke-width:2px
+    linkStyle default stroke:#475569,stroke-width:2px
 ```
+
+</details>
 
 - 검토 화면은 로컬 접근을 기본으로 제안합니다. 원격 공개와 동시 사용자 운영은 별도 인증·권한·배포 설계 후 추가합니다.
 - 게시글은 공격자가 제어할 수 있는 비신뢰 입력입니다. 입력 경계 표시는 방어 조건이며 운영자 지침과 같은 권한을 부여하지 않습니다.
@@ -179,8 +223,8 @@ flowchart LR
 
 1. 모델 제공자·모델명·호출 설정·SDK와 비용 산정 방식.
 2. SQLite 사용 여부와 원문 응답의 DB 저장 또는 파일 분리 기준.
-3. CLI·검토 화면 기술, 프로세스 간 DB 동시 접근 정책.
-4. D3 중간 출력 스키마와 단계 실패의 최종 상태 매핑.
+3. CLI·검토 화면 기술과 DB 동시 접근 구현. 같은 실험의 실행기는 하나만 허용하고 검토 메모 저장은 짧은 트랜잭션으로 분리합니다.
+4. D3 계약과 상태 매핑의 구현 검증. 스키마는 입출력 명세, 상태는 요구사항을 따릅니다.
 5. 파일럿 측정에 따른 동시 호출 수·시간 제한·재시도·비용 한도.
 
 현재 규모에서는 단일 실행기와 로컬 저장소를 우선 검토합니다. 작업 큐·별도 API 서버·분산 실행은 병렬 실행량과 운영 요구가 확인되면 확장합니다.

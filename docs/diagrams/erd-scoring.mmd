@@ -1,0 +1,37 @@
+erDiagram
+    direction TB
+    RUN_ITEM ||--o{ ITEM_SCORE : scored
+    EVALUATOR_VERSION ||--o{ ITEM_SCORE : computes
+    RUN_ITEM ||--o{ CASE_REVIEW : annotated
+    RUN_ITEM {
+        string id PK
+        string condition_id FK
+        string variant_id FK
+        int repetition
+        string status
+    }
+    ITEM_SCORE {
+        string run_item_id PK,FK
+        string evaluator_version_id PK,FK
+        bool threat_correct
+        bool organization_exact
+    }
+    EVALUATOR_VERSION {
+        string id PK
+        string version
+    }
+    CASE_REVIEW {
+        string id PK
+        string run_item_id FK
+        json reviewed_failure_tags
+    }
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef config fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef work fill:#FEF3C7,stroke:#B45309,color:#451A03,stroke-width:2px
+    classDef result fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+    classDef context fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+    classDef external fill:#FFEDD5,stroke:#C2410C,color:#431407,stroke-width:2px
+    class RUN_ITEM context
+    class ITEM_SCORE result
+    class EVALUATOR_VERSION config
+    class CASE_REVIEW result

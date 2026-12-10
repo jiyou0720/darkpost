@@ -1,0 +1,34 @@
+flowchart TB
+    accTitle: darkpost 전체 구성
+    accDescr: 원본 분석은 위에서 아래로 읽고 평가 확장은 오른쪽 가지로 구분한다.
+    Input["`01 준비된 게시글
+원본 파일 · 데이터 검토`"]:::data
+    Config["`설정과 지침
+모델 · 프롬프트 · 호출 한도`"]:::config
+    Analyzer["`02 공통 분석 파이프라인
+입력 구성 → 호출 → 파싱`"]:::work
+    API["`외부 LLM API
+제공자 · 모델 미정`"]:::external
+    Store[("`03 실행 이력 저장
+요청 · 응답 · 처리 상태`")]:::context
+    View["`04 기본 결과 조회
+위협 · 기업 · 원문 근거`"]:::result
+    Evaluate["`확장 A · 업무 평가
+정답 채점 · 원본/변형 비교`"]:::config
+    Report["`확장 B · 실패 분석
+업무 성공 · 오류 · 처리 비용`"]:::result
+    Input --> Analyzer
+    Config -. 설정 .-> Analyzer
+    Analyzer -->|요청| API
+    API -->|응답| Analyzer
+    Analyzer --> Store
+    Store --> View
+    Store -. 저장 결과 .-> Evaluate
+    Evaluate -.-> Report
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef config fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef work fill:#FEF3C7,stroke:#B45309,color:#451A03,stroke-width:2px
+    classDef result fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+    classDef context fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+    classDef external fill:#FFEDD5,stroke:#C2410C,color:#431407,stroke-width:2px
+    linkStyle default stroke:#475569,stroke-width:2px

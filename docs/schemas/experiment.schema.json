@@ -1,0 +1,208 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "darkpost experiment v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dataset_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "split": {
+      "enum": [
+        "dev",
+        "eval"
+      ]
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation_config": {
+      "type": "object"
+    },
+    "repetitions": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "D0",
+              "D1",
+              "D2",
+              "D3"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "prompts": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "analyze": {
+                "type": "string",
+                "minLength": 1
+              },
+              "extract": {
+                "type": "string",
+                "minLength": 1
+              },
+              "classify": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "required": [
+          "code",
+          "version",
+          "prompts"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "code": {
+                  "const": "D3"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "prompts": {
+                  "required": [
+                    "extract",
+                    "classify"
+                  ],
+                  "not": {
+                    "required": [
+                      "analyze"
+                    ]
+                  }
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "prompts": {
+                  "required": [
+                    "analyze"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "extract"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "classify"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1
+    },
+    "execution_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "retry_limit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_calls": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "concurrency": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "budget_amount": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "timeout_seconds",
+        "retry_limit",
+        "max_calls",
+        "concurrency",
+        "budget_amount",
+        "currency"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "budget_amount": {
+                "type": "number"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "currency": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "name",
+    "dataset_version",
+    "split",
+    "provider",
+    "model",
+    "generation_config",
+    "repetitions",
+    "conditions",
+    "execution_policy"
+  ]
+}
