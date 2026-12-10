@@ -1,0 +1,49 @@
+{
+  "schema_version": "0.1",
+  "name": "example-only-do-not-run",
+  "dataset_version": "example-v0.1",
+  "split": "dev",
+  "provider": "UNSELECTED",
+  "model": "UNSELECTED",
+  "generation_config": {},
+  "repetitions": 1,
+  "conditions": [
+    {
+      "code": "D0",
+      "version": "defense-v0.1",
+      "prompts": {
+        "analyze": "baseline-v0.1"
+      }
+    },
+    {
+      "code": "D1",
+      "version": "defense-v0.1",
+      "prompts": {
+        "analyze": "baseline-v0.1+boundary-v0.1"
+      }
+    },
+    {
+      "code": "D2",
+      "version": "defense-v0.1",
+      "prompts": {
+        "analyze": "baseline-v0.1"
+      }
+    },
+    {
+      "code": "D3",
+      "version": "defense-v0.1",
+      "prompts": {
+        "extract": "extract-v0.1",
+        "classify": "classify-v0.1"
+      }
+    }
+  ],
+  "execution_policy": {
+    "timeout_seconds": 30,
+    "retry_limit": 0,
+    "max_calls": 25,
+    "concurrency": 1,
+    "budget_amount": null,
+    "currency": null
+  }
+}

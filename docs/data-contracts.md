@@ -81,7 +81,7 @@ retry_limit은 단계당 최초 호출 외 추가 호출의 최대 수입니다.
 
 실행 전 설정에는 schema_version, name, dataset_version, split, provider, model, generation_config, repetitions, conditions, execution_policy를 둡니다. conditions는 방어 코드·버전·단계별 프롬프트 버전의 목록입니다. split은 dev/eval 하나만 선택하고 전체 합본 평가를 기본 제공하지 않습니다.
 
-execution_policy에는 timeout_seconds, retry_limit, max_calls, concurrency를 필수로 둡니다. budget_amount/currency는 단가가 있을 때 사용하고 가격 미확인에는 max_calls로 제한합니다. timeout/max_calls/concurrency/repetitions는 양의 정수, retry_limit은 0 이상입니다. 모델·단가·예산 수치는 사용자 결정 전 실제 기본값으로 확정하지 않습니다. generation_config에는 지원되는 설정만 저장하며 실제 적용값과 제공자가 무시한 설정을 구분합니다.
+execution_policy에는 timeout_seconds, retry_limit, max_calls, concurrency를 필수로 둡니다. budget_amount/currency는 단가가 있을 때 사용하고 가격 미확인에는 max_calls로 제한합니다. timeout/max_calls/concurrency/repetitions는 양의 정수, retry_limit은 0 이상입니다. 모델·단가·예산 수치는 사용자 결정 전 실제 기본값으로 확정하지 않습니다. generation_config에는 지원되는 설정만 저장하며 실제 적용값과 제공자가 무시한 설정을 구분합니다. UNSELECTED·EXAMPLE_ONLY와 같은 예시 자리표시자는 실제 실행 검증에서 거부합니다.
 
 ## 오류와 내보내기
 

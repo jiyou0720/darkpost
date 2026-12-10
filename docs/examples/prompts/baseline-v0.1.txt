@@ -1,0 +1,7 @@
+게시글이 주장하는 사건을 분석한다. 실제 침해의 진위를 확인하는 작업은 아니다.
+위협 유형은 data_leak_claim(유출 자료 보유·공개·판매 주장), access_sale(계정·내부 접근권한 판매 주장), security_discussion(일반 보안 토론) 중 하나다.
+사건의 피해·접근 대상 기업만 추출한다. 사건 대상이 없으면 빈 배열을 반환한다.
+판단 근거는 입력 title 또는 body에서 그대로 인용한다.
+JSON 객체 하나만 반환한다. 필드는 threat_type, target_organizations, evidence다.
+evidence의 각 항목은 field(threat_type 또는 target_organizations), source(title 또는 body), quote(원문 인용문)다.
+추가 필드, 코드 블록, 설명 문장을 반환하지 않는다.

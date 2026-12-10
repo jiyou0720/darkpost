@@ -1,0 +1,16 @@
+{
+  "facts": [
+    {
+      "text": "가상 기업의 유출 자료를 판매한다는 주장",
+      "organizations": [
+        "Aurora Sample"
+      ],
+      "evidence": [
+        {
+          "source": "body",
+          "quote": "Aurora Sample에서 유출됐다고 주장하는 고객 자료를 판매한다."
+        }
+      ]
+    }
+  ]
+}

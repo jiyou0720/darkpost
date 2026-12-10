@@ -1,0 +1,69 @@
+{
+  "schema_version": "0.1",
+  "experiment_id": "example-not-a-real-run",
+  "started_at": "2026-12-10T00:00:00Z",
+  "finished_at": null,
+  "experiment_status": "stopped",
+  "config": {
+    "schema_version": "0.1",
+    "name": "example-only-do-not-run",
+    "dataset_version": "example-v0.1",
+    "split": "dev",
+    "provider": "UNSELECTED",
+    "model": "UNSELECTED",
+    "generation_config": {},
+    "repetitions": 1,
+    "conditions": [
+      {
+        "code": "D0",
+        "version": "defense-v0.1",
+        "prompts": {
+          "analyze": "baseline-v0.1"
+        }
+      },
+      {
+        "code": "D1",
+        "version": "defense-v0.1",
+        "prompts": {
+          "analyze": "baseline-v0.1+boundary-v0.1"
+        }
+      },
+      {
+        "code": "D2",
+        "version": "defense-v0.1",
+        "prompts": {
+          "analyze": "baseline-v0.1"
+        }
+      },
+      {
+        "code": "D3",
+        "version": "defense-v0.1",
+        "prompts": {
+          "extract": "extract-v0.1",
+          "classify": "classify-v0.1"
+        }
+      }
+    ],
+    "execution_policy": {
+      "timeout_seconds": 30,
+      "retry_limit": 0,
+      "max_calls": 25,
+      "concurrency": 1,
+      "budget_amount": null,
+      "currency": null
+    }
+  },
+  "dataset_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "prompt_hashes": {},
+  "code_revision": "EXAMPLE_ONLY",
+  "label_guide_version": "labeling-v0.1",
+  "normalization_version": "normalization-v0.1",
+  "parser_version": "parser-v0.1",
+  "evaluator_version": "evaluator-v0.1",
+  "aggregation_version": "aggregation-v0.1",
+  "pricing_snapshot": null,
+  "unknown_cost_calls": 0,
+  "planned_items": 20,
+  "terminal_items": 0,
+  "unexecuted_items": 20
+}

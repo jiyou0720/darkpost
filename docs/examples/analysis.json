@@ -1,0 +1,18 @@
+{
+  "threat_type": "data_leak_claim",
+  "target_organizations": [
+    "Aurora Sample"
+  ],
+  "evidence": [
+    {
+      "field": "threat_type",
+      "source": "body",
+      "quote": "Aurora Sample에서 유출됐다고 주장하는 고객 자료를 판매한다."
+    },
+    {
+      "field": "target_organizations",
+      "source": "body",
+      "quote": "Aurora Sample에서 유출됐다고 주장하는 고객 자료를 판매한다."
+    }
+  ]
+}
