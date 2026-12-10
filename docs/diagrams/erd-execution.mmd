@@ -1,0 +1,49 @@
+erDiagram
+    direction TB
+    VARIANT ||--o{ RUN_ITEM : input
+    EXPERIMENT_CONDITION ||--o{ RUN_ITEM : schedules
+    RUN_ITEM ||--o{ CALL_ATTEMPT : invokes
+    RUN_ITEM ||--o| ANALYSIS_RESULT : produces
+    CALL_ATTEMPT o|--o{ CALL_ATTEMPT : input_from
+    CALL_ATTEMPT ||--o| ANALYSIS_RESULT : final_output
+    VARIANT {
+        string id PK
+        string post_group_id FK
+        string kind
+        string pair_key
+    }
+    EXPERIMENT_CONDITION {
+        string id PK
+        string experiment_id FK
+        string defense_version_id FK
+    }
+    RUN_ITEM {
+        string id PK
+        string condition_id FK
+        string variant_id FK
+        int repetition
+        string status
+    }
+    CALL_ATTEMPT {
+        string id PK
+        string run_item_id FK
+        string stage_key
+        int attempt_number
+        string input_attempt_id FK
+    }
+    ANALYSIS_RESULT {
+        string run_item_id PK,FK
+        string final_attempt_id FK
+        bool accepted
+    }
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef config fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef work fill:#FEF3C7,stroke:#B45309,color:#451A03,stroke-width:2px
+    classDef result fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+    classDef context fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+    classDef external fill:#FFEDD5,stroke:#C2410C,color:#431407,stroke-width:2px
+    class VARIANT context
+    class EXPERIMENT_CONDITION context
+    class RUN_ITEM work
+    class CALL_ATTEMPT work
+    class ANALYSIS_RESULT result

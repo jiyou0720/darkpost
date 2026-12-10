@@ -1,0 +1,21 @@
+flowchart TB
+    accTitle: 데이터 모델의 네 영역
+    Data["`01 데이터
+버전 · 원본 그룹 · 변형 · 정답`"]:::data
+    Config["`02 실험 설정
+실험 · 방어 · 프롬프트 버전`"]:::config
+    Run["`03 실행 기록
+항목 · 호출 시도 · 최종 응답`"]:::work
+    Score["`04 평가·검토
+채점기 · 업무 점수 · 사람 검토`"]:::result
+    Data -->|선택 데이터| Config
+    Data -->|변형 입력| Run
+    Config -->|조건과 반복| Run
+    Run -->|종결 결과| Score
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef config fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef work fill:#FEF3C7,stroke:#B45309,color:#451A03,stroke-width:2px
+    classDef result fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+    classDef context fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+    classDef external fill:#FFEDD5,stroke:#C2410C,color:#431407,stroke-width:2px
+    linkStyle default stroke:#475569,stroke-width:2px

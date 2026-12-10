@@ -1,0 +1,26 @@
+flowchart TB
+    accTitle: 로컬 실행 환경과 외부 연결
+    subgraph PC[연구자 PC · 로컬 경계]
+        Browser["로컬 브라우저"]:::data
+        UI["`결과 검토 화면
+로컬 주소로 제공`"]:::result
+        CLI["`CLI 실행기
+분석 · 실행 제어`"]:::work
+        DB[("`로컬 저장소
+설정 · 입력 · 응답`")]:::context
+        Browser --> UI
+        UI -->|조회 · 검토 메모| DB
+        CLI -->|입력 조회 · 실행 기록| DB
+    end
+    Provider["`외부 모델 제공자
+HTTPS API`"]:::external
+    CLI -->|제목·본문과 지침| Provider
+    Provider -->|응답 · 사용량| CLI
+    style PC fill:#F8FAFC,stroke:#94A3B8,color:#0F172A,stroke-width:2px
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef config fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef work fill:#FEF3C7,stroke:#B45309,color:#451A03,stroke-width:2px
+    classDef result fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+    classDef context fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+    classDef external fill:#FFEDD5,stroke:#C2410C,color:#431407,stroke-width:2px
+    linkStyle default stroke:#475569,stroke-width:2px

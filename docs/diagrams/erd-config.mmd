@@ -1,0 +1,49 @@
+erDiagram
+    direction TB
+    DATASET_VERSION ||--o{ EXPERIMENT : selected
+    EXPERIMENT ||--|{ EXPERIMENT_CONDITION : configures
+    DEFENSE_VERSION ||--o{ EXPERIMENT_CONDITION : applies
+    EXPERIMENT_CONDITION ||--|{ CONDITION_PROMPT : uses
+    PROMPT_VERSION ||--o{ CONDITION_PROMPT : selected
+    DATASET_VERSION {
+        string id PK
+        string version
+        string status
+    }
+    EXPERIMENT {
+        string id PK
+        string dataset_version_id FK
+        string model
+        string status
+    }
+    EXPERIMENT_CONDITION {
+        string id PK
+        string experiment_id FK
+        string defense_version_id FK
+    }
+    DEFENSE_VERSION {
+        string id PK
+        string code
+        string version
+    }
+    CONDITION_PROMPT {
+        string condition_id PK,FK
+        string stage_key PK
+        string prompt_version_id FK
+    }
+    PROMPT_VERSION {
+        string id PK
+        string version
+    }
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef config fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef work fill:#FEF3C7,stroke:#B45309,color:#451A03,stroke-width:2px
+    classDef result fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+    classDef context fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+    classDef external fill:#FFEDD5,stroke:#C2410C,color:#431407,stroke-width:2px
+    class DATASET_VERSION context
+    class EXPERIMENT config
+    class EXPERIMENT_CONDITION config
+    class DEFENSE_VERSION config
+    class CONDITION_PROMPT config
+    class PROMPT_VERSION config

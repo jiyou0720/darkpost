@@ -1,0 +1,24 @@
+sequenceDiagram
+    accTitle: 요청과 응답 저장 순서
+    autonumber
+    participant R as 실행기
+    participant P as 분석 파이프라인
+    participant L as 외부 LLM
+    participant S as 저장소
+    rect rgb(237,233,254)
+        R->>R: 한도·중지 상태 확인
+        R->>P: 제목·본문 + 조건
+        P-->>R: 렌더링한 요청
+    end
+    rect rgb(254,243,199)
+        R->>S: 호출 시작 기록
+        R->>P: 호출 실행
+        P->>L: API 요청
+        L-->>P: 응답 또는 오류
+        P->>S: 원문·사용량·시도 저장
+    end
+    rect rgb(204,251,241)
+        P->>P: 파싱·조건별 검증
+        P-->>R: 결과와 처리 상태
+        R->>S: 결과·종료 상태 함께 저장
+    end

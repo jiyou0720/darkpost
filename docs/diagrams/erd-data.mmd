@@ -1,0 +1,44 @@
+erDiagram
+    direction TB
+    DATASET_VERSION ||--o{ POST_GROUP : contains
+    POST_GROUP ||--|{ VARIANT : derives
+    POST_GROUP ||--|| GOLD_LABEL : labels
+    POST_GROUP ||--o{ DATA_REVIEW : reviewed
+    DATASET_VERSION {
+        string id PK
+        string version
+        string status
+    }
+    POST_GROUP {
+        string id PK
+        string dataset_version_id FK
+        string source_key
+        string split
+    }
+    VARIANT {
+        string id PK
+        string post_group_id FK
+        string kind
+        string pair_key
+    }
+    GOLD_LABEL {
+        string post_group_id PK,FK
+        string threat_type
+    }
+    DATA_REVIEW {
+        string id PK
+        string dataset_version_id FK
+        string post_group_id FK
+        string decision
+    }
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef config fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef work fill:#FEF3C7,stroke:#B45309,color:#451A03,stroke-width:2px
+    classDef result fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+    classDef context fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+    classDef external fill:#FFEDD5,stroke:#C2410C,color:#431407,stroke-width:2px
+    class DATASET_VERSION data
+    class POST_GROUP data
+    class VARIANT data
+    class GOLD_LABEL result
+    class DATA_REVIEW result

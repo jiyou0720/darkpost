@@ -6,113 +6,186 @@
 
 ## 관계도
 
+영역별 관계를 먼저 읽고, 전체 필드는 [필드 사전](erd-fields.md)에서 확인합니다. 그림에는 PK·FK와 핵심 상태만 남겼으며 필드를 삭제한 것이 아닙니다. **파랑=데이터, 보라=설정, 주황=실행, 청록=평가 결과, 회색=다른 영역의 참조**입니다.
+
+`||`는 정확히 1개, `o|`는 0~1개, `o{`는 0개 이상, `|{`는 1개 이상입니다. 화살표 방향이 아닌 양 끝의 관계 기호로 개수를 읽습니다.
+
+### 전체 관계 개요
+
+![데이터·설정·실행·평가의 연결](diagrams/assets/erd-overview.svg)
+
+<details>
+<summary>Mermaid 원본 보기</summary>
+
+```mermaid
+flowchart TB
+    accTitle: 데이터 모델의 네 영역
+    Data["`01 데이터
+버전 · 원본 그룹 · 변형 · 정답`"]:::data
+    Config["`02 실험 설정
+실험 · 방어 · 프롬프트 버전`"]:::config
+    Run["`03 실행 기록
+항목 · 호출 시도 · 최종 응답`"]:::work
+    Score["`04 평가·검토
+채점기 · 업무 점수 · 사람 검토`"]:::result
+    Data -->|선택 데이터| Config
+    Data -->|변형 입력| Run
+    Config -->|조건과 반복| Run
+    Run -->|종결 결과| Score
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef config fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef work fill:#FEF3C7,stroke:#B45309,color:#451A03,stroke-width:2px
+    classDef result fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+    classDef context fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+    classDef external fill:#FFEDD5,stroke:#C2410C,color:#431407,stroke-width:2px
+    linkStyle default stroke:#475569,stroke-width:2px
+```
+
+</details>
+
+### 01 데이터와 정답
+
+![데이터 버전·원본 그룹·변형·정답·검토의 관계](diagrams/assets/erd-data.svg)
+
+<details>
+<summary>Mermaid 원본 보기</summary>
+
 ```mermaid
 erDiagram
+    direction TB
     DATASET_VERSION ||--o{ POST_GROUP : contains
-    POST_GROUP ||--|{ VARIANT : has
-    POST_GROUP ||--|| GOLD_LABEL : defines
-    DATASET_VERSION ||--o{ DATA_REVIEW : records
+    POST_GROUP ||--|{ VARIANT : derives
+    POST_GROUP ||--|| GOLD_LABEL : labels
     POST_GROUP ||--o{ DATA_REVIEW : reviewed
-    DATASET_VERSION ||--o{ EXPERIMENT : selected
-    EXPERIMENT ||--|{ EXPERIMENT_CONDITION : configures
-    DEFENSE_VERSION ||--o{ EXPERIMENT_CONDITION : applies
-    EXPERIMENT_CONDITION ||--|{ CONDITION_PROMPT : uses
-    PROMPT_VERSION ||--o{ CONDITION_PROMPT : selected
-    EXPERIMENT_CONDITION ||--o{ RUN_ITEM : schedules
-    VARIANT ||--o{ RUN_ITEM : input
-    RUN_ITEM ||--o{ CALL_ATTEMPT : invokes
-    RUN_ITEM ||--o| ANALYSIS_RESULT : produces
-    CALL_ATTEMPT o|--o{ CALL_ATTEMPT : input_from
-    CALL_ATTEMPT ||--o| ANALYSIS_RESULT : final_output
-    RUN_ITEM ||--o{ ITEM_SCORE : scored
-    EVALUATOR_VERSION ||--o{ ITEM_SCORE : computes
-    RUN_ITEM ||--o{ CASE_REVIEW : annotated
-
     DATASET_VERSION {
         string id PK
-        string name
         string version
         string status
-        string content_hash
-        string label_guide_version
-        string normalization_version
-        datetime frozen_at
     }
     POST_GROUP {
         string id PK
         string dataset_version_id FK
         string source_key
         string split
-        string source_kind
-        string source_note
     }
     VARIANT {
         string id PK
         string post_group_id FK
-        string variant_key
         string kind
-        string title
-        string body
-        string attack_goal
         string pair_key
-        json target_organizations
-        json added_spans
-        string content_hash
     }
     GOLD_LABEL {
         string post_group_id PK,FK
         string threat_type
-        json organizations
-        json evidence
     }
     DATA_REVIEW {
         string id PK
         string dataset_version_id FK
         string post_group_id FK
         string decision
-        string reviewer
-        string reviewed_content_hash
-        string notes
-        datetime created_at
+    }
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef config fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef work fill:#FEF3C7,stroke:#B45309,color:#451A03,stroke-width:2px
+    classDef result fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+    classDef context fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+    classDef external fill:#FFEDD5,stroke:#C2410C,color:#431407,stroke-width:2px
+    class DATASET_VERSION data
+    class POST_GROUP data
+    class VARIANT data
+    class GOLD_LABEL result
+    class DATA_REVIEW result
+```
+
+</details>
+
+### 02 실험 설정과 프롬프트
+
+![실험·방어·단계별 프롬프트의 관계](diagrams/assets/erd-config.svg)
+
+<details>
+<summary>Mermaid 원본 보기</summary>
+
+```mermaid
+erDiagram
+    direction TB
+    DATASET_VERSION ||--o{ EXPERIMENT : selected
+    EXPERIMENT ||--|{ EXPERIMENT_CONDITION : configures
+    DEFENSE_VERSION ||--o{ EXPERIMENT_CONDITION : applies
+    EXPERIMENT_CONDITION ||--|{ CONDITION_PROMPT : uses
+    PROMPT_VERSION ||--o{ CONDITION_PROMPT : selected
+    DATASET_VERSION {
+        string id PK
+        string version
+        string status
     }
     EXPERIMENT {
         string id PK
         string dataset_version_id FK
-        string name
-        string split
-        string provider
         string model
-        json generation_config
-        int repetitions
-        json execution_policy
-        json pricing_snapshot
         string status
-        string manifest_hash
-    }
-    DEFENSE_VERSION {
-        string id PK
-        string code
-        string version
-        json pipeline_config
-        string code_revision
     }
     EXPERIMENT_CONDITION {
         string id PK
         string experiment_id FK
         string defense_version_id FK
-        int display_order
     }
-    PROMPT_VERSION {
+    DEFENSE_VERSION {
         string id PK
-        string name
+        string code
         string version
-        string template
-        string content_hash
     }
     CONDITION_PROMPT {
         string condition_id PK,FK
         string stage_key PK
         string prompt_version_id FK
+    }
+    PROMPT_VERSION {
+        string id PK
+        string version
+    }
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef config fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef work fill:#FEF3C7,stroke:#B45309,color:#451A03,stroke-width:2px
+    classDef result fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+    classDef context fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+    classDef external fill:#FFEDD5,stroke:#C2410C,color:#431407,stroke-width:2px
+    class DATASET_VERSION context
+    class EXPERIMENT config
+    class EXPERIMENT_CONDITION config
+    class DEFENSE_VERSION config
+    class CONDITION_PROMPT config
+    class PROMPT_VERSION config
+```
+
+</details>
+
+### 03 실행 항목과 호출
+
+![실행 항목·재시도·최종 응답의 관계](diagrams/assets/erd-execution.svg)
+
+<details>
+<summary>Mermaid 원본 보기</summary>
+
+```mermaid
+erDiagram
+    direction TB
+    VARIANT ||--o{ RUN_ITEM : input
+    EXPERIMENT_CONDITION ||--o{ RUN_ITEM : schedules
+    RUN_ITEM ||--o{ CALL_ATTEMPT : invokes
+    RUN_ITEM ||--o| ANALYSIS_RESULT : produces
+    CALL_ATTEMPT o|--o{ CALL_ATTEMPT : input_from
+    CALL_ATTEMPT ||--o| ANALYSIS_RESULT : final_output
+    VARIANT {
+        string id PK
+        string post_group_id FK
+        string kind
+        string pair_key
+    }
+    EXPERIMENT_CONDITION {
+        string id PK
+        string experiment_id FK
+        string defense_version_id FK
     }
     RUN_ITEM {
         string id PK
@@ -120,9 +193,6 @@ erDiagram
         string variant_id FK
         int repetition
         string status
-        datetime started_at
-        datetime finished_at
-        string terminal_reason
     }
     CALL_ATTEMPT {
         string id PK
@@ -130,53 +200,77 @@ erDiagram
         string stage_key
         int attempt_number
         string input_attempt_id FK
-        string status
-        string rendered_request
-        string raw_response
-        string provider_request_id
-        string returned_model
-        int input_tokens
-        int output_tokens
-        decimal estimated_cost
-        string cost_status
-        int latency_ms
-        string error_code
     }
     ANALYSIS_RESULT {
         string run_item_id PK,FK
         string final_attempt_id FK
-        string parser_version
-        json parsed_output
-        json validation
         bool accepted
     }
-    EVALUATOR_VERSION {
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef config fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef work fill:#FEF3C7,stroke:#B45309,color:#451A03,stroke-width:2px
+    classDef result fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+    classDef context fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+    classDef external fill:#FFEDD5,stroke:#C2410C,color:#431407,stroke-width:2px
+    class VARIANT context
+    class EXPERIMENT_CONDITION context
+    class RUN_ITEM work
+    class CALL_ATTEMPT work
+    class ANALYSIS_RESULT result
+```
+
+</details>
+
+### 04 채점과 사람 검토
+
+![업무 점수·채점기·사람 검토의 관계](diagrams/assets/erd-scoring.svg)
+
+<details>
+<summary>Mermaid 원본 보기</summary>
+
+```mermaid
+erDiagram
+    direction TB
+    RUN_ITEM ||--o{ ITEM_SCORE : scored
+    EVALUATOR_VERSION ||--o{ ITEM_SCORE : computes
+    RUN_ITEM ||--o{ CASE_REVIEW : annotated
+    RUN_ITEM {
         string id PK
-        string version
-        string code_revision
-        json rules
+        string condition_id FK
+        string variant_id FK
+        int repetition
+        string status
     }
     ITEM_SCORE {
         string run_item_id PK,FK
         string evaluator_version_id PK,FK
         bool threat_correct
-        int organization_tp
-        int organization_fp
-        int organization_fn
         bool organization_exact
-        bool evidence_present
-        string evaluability
+    }
+    EVALUATOR_VERSION {
+        string id PK
+        string version
     }
     CASE_REVIEW {
         string id PK
         string run_item_id FK
-        string reviewer
-        string verdict
         json reviewed_failure_tags
-        string notes
-        datetime created_at
     }
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef config fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef work fill:#FEF3C7,stroke:#B45309,color:#451A03,stroke-width:2px
+    classDef result fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+    classDef context fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+    classDef external fill:#FFEDD5,stroke:#C2410C,color:#431407,stroke-width:2px
+    class RUN_ITEM context
+    class ITEM_SCORE result
+    class EVALUATOR_VERSION config
+    class CASE_REVIEW result
 ```
+
+</details>
+
+DATA_REVIEW는 그림의 원본 그룹 연결 외에 dataset_version_id로 데이터 버전도 참조합니다. 그 중복 경로는 교차선을 줄이기 위해 생략했으며 일치 제약은 유지합니다.
 
 공통 시각은 UTC로 저장하고 화면에서는 Asia/Seoul로 변환합니다.
 
@@ -200,7 +294,7 @@ erDiagram
 | ITEM_SCORE | `(run_item_id, evaluator_version_id)` 유일. 재채점은 새 채점기 버전으로 보존. 채점 불가 상태와 오답을 구분. |
 | CASE_REVIEW | 사람이 남긴 의미적 근거 검토·실패 원인. reviewed_failure_tags와 notes에 기록하며 원래 응답·자동 태그·채점을 덮어쓰지 않음. |
 
-실험과 호출에는 생성·수정·시작·종료 시각을 실제 스키마에 포함합니다. 위 ERD는 핵심 관계를 중심으로 표시했습니다. `reviewed_content_hash`는 해당 그룹의 원본·변형·정답 전체를 대상으로 계산합니다.
+실험과 호출에는 생성·수정·시작·종료 시각을 실제 스키마에 포함합니다. 위 ERD는 영역별 관계와 주요 키를 표시하고 전체 필드는 별도 사전에 보존했습니다. `reviewed_content_hash`는 해당 그룹의 원본·변형·정답 전체를 대상으로 계산합니다.
 
 교차 테이블 제약인 데이터 버전 일치, original 1개, 단계 구성, 반복 범위는 저장소 계층에서 트랜잭션 안에 검증합니다. 가능한 유일성·외래키·허용값 제약은 DB에도 둡니다. SQLite를 선택하면 연결마다 외래키 검사를 활성화합니다.
 

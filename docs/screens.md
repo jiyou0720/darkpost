@@ -10,16 +10,40 @@
 
 ## 화면 구조
 
+![기본 조회와 평가 확장의 화면 이동](diagrams/assets/screens.svg)
+
+<details>
+<summary>Mermaid 원본 보기</summary>
+
 ```mermaid
-flowchart TD
-    A[실험 목록] --> B[새 실험 설정]
-    B --> C[실행 계획 확인]
-    C --> D[실행 상세]
-    D --> E[조건별 결과 비교]
-    E --> F[사례 상세]
-    G[데이터 검토] --> H[원본 그룹과 변형 확인]
-    H --> B
+flowchart TB
+    accTitle: 화면 이동과 기본 조회·평가 확장의 구분
+    A["`데이터 목록
+원본 그룹 선택`"]:::data
+    B["`원본 분석 결과
+위협 · 기업 · 원문 근거`"]:::result
+    C["`실험 설정·계획
+후속 화면 · 초기 제어는 CLI`"]:::config
+    D["`실행 상태
+진행률 · 오류 · 한도`"]:::work
+    E["`조건별 결과 비교
+업무 성공 · ASR · 처리 비용`"]:::result
+    F["`사례 상세·검토
+원본/변형 · 응답 · 실패 태그`"]:::result
+    A -->|기본 조회| B
+    A -. 평가 확장 .-> C
+    C --> D --> E --> F
+    B -. 같은 원본의 상세 .-> F
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef config fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef work fill:#FEF3C7,stroke:#B45309,color:#451A03,stroke-width:2px
+    classDef result fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+    classDef context fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+    classDef external fill:#FFEDD5,stroke:#C2410C,color:#431407,stroke-width:2px
+    linkStyle default stroke:#475569,stroke-width:2px
 ```
+
+</details>
 
 | 화면 | 사용자 질문 | 주요 동작 |
 |---|---|---|

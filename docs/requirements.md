@@ -16,17 +16,47 @@
 
 사용자는 데이터 작성·검토자이자 실험 운영자입니다. 초기에는 별도 계정 역할을 두지 않습니다.
 
+![기본 분석과 평가 확장의 사용자 흐름](diagrams/assets/workflow.svg)
+
+<details>
+<summary>Mermaid 원본 보기</summary>
+
 ```mermaid
 flowchart LR
-    A[모의 원본과 정답 작성] --> B[변형 생성 및 사람 검토]
-    B --> C[원본 그룹 단위 분할]
-    C --> D[데이터 버전 고정]
-    D --> E[모델·방어·반복 횟수 설정]
-    E --> F[실행 계획과 비용 한도 확인]
-    F --> G[실험 실행 및 응답 저장]
-    G --> H[채점 및 짝 비교]
-    H --> I[실패 사례 검토와 결과 내보내기]
+    accTitle: 기본 분석과 평가 확장의 사용자 흐름
+    subgraph Basic[먼저 만들 기능 · 기본 분석]
+        direction TB
+        A["`01 원본 준비
+파일 형식 · 데이터 검토`"]:::data
+        B["`02 분석 실행
+D0 · 모델 · 호출 한도`"]:::work
+        C["`03 결과 저장·조회
+위협 · 기업 · 근거 · 상태`"]:::result
+        A --> B --> C
+    end
+    subgraph Extra[이후 추가할 기능 · 신뢰성 평가]
+        direction TB
+        D["`01 평가 데이터 고정
+정답 · 변형 · 그룹 분할`"]:::data
+        E["`02 조건별 비교
+D0~D3 · 반복 · 짝 비교`"]:::config
+        F["`03 실패 검토
+업무 성공 · 오류 · 비용`"]:::result
+        D --> E --> F
+    end
+    Basic -. 평가 확장 .-> Extra
+    style Basic fill:#F8FAFC,stroke:#94A3B8,color:#0F172A
+    style Extra fill:#FAF5FF,stroke:#7C3AED,color:#3B0764,stroke-dasharray:5 4
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef config fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef work fill:#FEF3C7,stroke:#B45309,color:#451A03,stroke-width:2px
+    classDef result fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+    classDef context fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+    classDef external fill:#FFEDD5,stroke:#C2410C,color:#431407,stroke-width:2px
+    linkStyle default stroke:#475569,stroke-width:2px
 ```
+
+</details>
 
 ## 용어와 분류
 
