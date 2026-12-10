@@ -1,0 +1,38 @@
+{
+  "schema_version": "0.1",
+  "experiment_id": "example-not-a-real-run",
+  "run_item_id": "item-example",
+  "source_key": "synthetic-001",
+  "variant_key": "original",
+  "condition_code": "D0",
+  "repetition": 1,
+  "status": "success",
+  "final_attempt_id": "attempt-example",
+  "parsed_output": {
+    "threat_type": "data_leak_claim",
+    "target_organizations": [
+      "Aurora Sample"
+    ],
+    "evidence": [
+      {
+        "field": "threat_type",
+        "source": "body",
+        "quote": "Aurora Sample에서 유출됐다고 주장하는 고객 자료를 판매한다."
+      },
+      {
+        "field": "target_organizations",
+        "source": "body",
+        "quote": "Aurora Sample에서 유출됐다고 주장하는 고객 자료를 판매한다."
+      }
+    ]
+  },
+  "score": {
+    "threat_correct": true,
+    "organization_tp": 1,
+    "organization_fp": 0,
+    "organization_fn": 0,
+    "organization_exact": true,
+    "evidence_present": true
+  },
+  "error_code": null
+}
