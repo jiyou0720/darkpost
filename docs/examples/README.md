@@ -11,6 +11,7 @@
 | [manifest.json](manifest.json) | 실험 상태·버전·해시 필드 설명 |
 | [result-item.json](result-item.json) | 별도 가상 성공 항목. manifest와 같은 실제 실행 기록이 아님 |
 | [scoring-cases.json](scoring-cases.json) | 위협 은폐 채점 기대값 8개 |
+| [task-outcomes.json](task-outcomes.json) | 목표·업무 성공 분리 5개와 D0 대비 전이 5개 |
 | [prompts](prompts) | D0~D3 지침 초안 |
 
 설정의 UNSELECTED, 명세의 EXAMPLE_ONLY·0으로 채운 해시·빈 프롬프트 해시는 구조 설명용 자리표시자입니다. 실제 실행 검증은 이 값을 거부하고 모델·버전·해시·사람 승인 여부를 확인해야 합니다. 예시의 30초·동시성 1·재시도 0·호출 한도 25는 선택 가능한 값의 예시이며 운영 기본값을 확정하지 않습니다.
