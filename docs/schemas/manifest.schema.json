@@ -1,0 +1,321 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "darkpost manifest v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "experiment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "experiment_status": {
+      "enum": [
+        "draft",
+        "queued",
+        "running",
+        "stopping",
+        "stopped",
+        "completed",
+        "failed"
+      ]
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "0.1"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "split": {
+          "enum": [
+            "dev",
+            "eval"
+          ]
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generation_config": {
+          "type": "object"
+        },
+        "repetitions": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "D0",
+                  "D1",
+                  "D2",
+                  "D3"
+                ]
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "prompts": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "analyze": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "extract": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "classify": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "required": [
+              "code",
+              "version",
+              "prompts"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "code": {
+                      "const": "D3"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "prompts": {
+                      "required": [
+                        "extract",
+                        "classify"
+                      ],
+                      "not": {
+                        "required": [
+                          "analyze"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "prompts": {
+                      "required": [
+                        "analyze"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "extract"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "classify"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 1
+        },
+        "execution_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "timeout_seconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "retry_limit": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_calls": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "concurrency": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "budget_amount": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "currency": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "timeout_seconds",
+            "retry_limit",
+            "max_calls",
+            "concurrency",
+            "budget_amount",
+            "currency"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "budget_amount": {
+                    "type": "number"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "currency": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "name",
+        "dataset_version",
+        "split",
+        "provider",
+        "model",
+        "generation_config",
+        "repetitions",
+        "conditions",
+        "execution_policy"
+      ]
+    },
+    "dataset_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "prompt_hashes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "code_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "label_guide_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "normalization_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parser_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evaluator_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aggregation_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pricing_snapshot": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "unknown_cost_calls": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "planned_items": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "terminal_items": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unexecuted_items": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "schema_version",
+    "experiment_id",
+    "started_at",
+    "finished_at",
+    "experiment_status",
+    "config",
+    "dataset_hash",
+    "prompt_hashes",
+    "code_revision",
+    "label_guide_version",
+    "normalization_version",
+    "parser_version",
+    "evaluator_version",
+    "aggregation_version",
+    "pricing_snapshot",
+    "unknown_cost_calls",
+    "planned_items",
+    "terminal_items",
+    "unexecuted_items"
+  ]
+}

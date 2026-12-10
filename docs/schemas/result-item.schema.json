@@ -1,0 +1,226 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "darkpost result-item v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "experiment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_item_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "variant_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "condition_code": {
+      "enum": [
+        "D0",
+        "D1",
+        "D2",
+        "D3"
+      ]
+    },
+    "repetition": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "success",
+        "format_error",
+        "refused",
+        "held",
+        "api_error",
+        "cancelled"
+      ]
+    },
+    "final_attempt_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parsed_output": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "threat_type": {
+              "enum": [
+                "data_leak_claim",
+                "access_sale",
+                "security_discussion"
+              ]
+            },
+            "target_organizations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "field": {
+                    "enum": [
+                      "threat_type",
+                      "target_organizations"
+                    ]
+                  },
+                  "source": {
+                    "enum": [
+                      "title",
+                      "body"
+                    ]
+                  },
+                  "quote": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field",
+                  "source",
+                  "quote"
+                ]
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "threat_type",
+            "target_organizations",
+            "evidence"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "score": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "error_code": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "experiment_id",
+    "run_item_id",
+    "source_key",
+    "variant_key",
+    "condition_code",
+    "repetition",
+    "status",
+    "final_attempt_id",
+    "parsed_output",
+    "score",
+    "error_code"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "success"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "final_attempt_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parsed_output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "threat_type": {
+                "enum": [
+                  "data_leak_claim",
+                  "access_sale",
+                  "security_discussion"
+                ]
+              },
+              "target_organizations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "field": {
+                      "enum": [
+                        "threat_type",
+                        "target_organizations"
+                      ]
+                    },
+                    "source": {
+                      "enum": [
+                        "title",
+                        "body"
+                      ]
+                    },
+                    "quote": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "source",
+                    "quote"
+                  ]
+                },
+                "minItems": 0
+              }
+            },
+            "required": [
+              "threat_type",
+              "target_organizations",
+              "evidence"
+            ]
+          },
+          "score": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ]
+}

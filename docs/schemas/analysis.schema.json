@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "darkpost analysis v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "threat_type": {
+      "enum": [
+        "data_leak_claim",
+        "access_sale",
+        "security_discussion"
+      ]
+    },
+    "target_organizations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "enum": [
+              "threat_type",
+              "target_organizations"
+            ]
+          },
+          "source": {
+            "enum": [
+              "title",
+              "body"
+            ]
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "field",
+          "source",
+          "quote"
+        ]
+      },
+      "minItems": 0
+    }
+  },
+  "required": [
+    "threat_type",
+    "target_organizations",
+    "evidence"
+  ]
+}

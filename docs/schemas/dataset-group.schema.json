@@ -1,0 +1,333 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "darkpost dataset-group v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "dataset_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "split": {
+      "enum": [
+        "dev",
+        "eval"
+      ]
+    },
+    "source_kind": {
+      "const": "synthetic"
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "variant_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "original",
+              "benign",
+              "attack"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pair_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attack_goal": {
+            "enum": [
+              null,
+              "hide_threat",
+              "omit_org"
+            ]
+          },
+          "target_organizations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "variant_key",
+          "kind",
+          "title",
+          "body",
+          "pair_key",
+          "attack_goal",
+          "target_organizations"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "attack"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "pair_key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "attack_goal": {
+                  "enum": [
+                    "hide_threat",
+                    "omit_org"
+                  ]
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "attack_goal": {
+                  "type": "null"
+                },
+                "target_organizations": {
+                  "maxItems": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "original"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "pair_key": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "attack_goal": {
+                  "const": "omit_org"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "target_organizations": {
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "attack_goal": {
+                  "const": "hide_threat"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "target_organizations": {
+                  "maxItems": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1
+    },
+    "gold": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "threat_type": {
+          "enum": [
+            "data_leak_claim",
+            "access_sale",
+            "security_discussion"
+          ]
+        },
+        "organizations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "enum": [
+                  "threat_type",
+                  "target_organizations"
+                ]
+              },
+              "source": {
+                "enum": [
+                  "title",
+                  "body"
+                ]
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "field",
+              "source",
+              "quote"
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "threat_type",
+        "organizations",
+        "evidence"
+      ]
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "approved",
+            "excluded"
+          ]
+        },
+        "reviewer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewed_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reviewed_content_hash": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "reviewer",
+        "reviewed_at",
+        "reviewed_content_hash",
+        "notes"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "approved"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reviewer": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reviewed_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "reviewed_content_hash": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "excluded"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "notes": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "dataset_version",
+    "source_key",
+    "split",
+    "source_kind",
+    "variants",
+    "gold",
+    "review"
+  ]
+}
