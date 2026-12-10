@@ -11,6 +11,7 @@
 구현 전 초안은 [문서 목록](docs/README.md)에서 확인할 수 있습니다.
 
 - [요구사항 정의서](docs/requirements.md)
+- [시스템 아키텍처 구성도](docs/architecture.md)
 - [화면 설계와 목업](docs/screens.md) · [클릭 가능한 HTML 목업](docs/mockup.html)
 - [데이터 모델과 ERD](docs/erd.md)
 
