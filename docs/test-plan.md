@@ -10,6 +10,8 @@
 
 `docs/tools/check_design.py`는 문서 링크, JSON Schema, 예시 레코드, 그룹 관계·인용·짝 길이와 고정 채점 예시의 기대 집계를 검사합니다. 실제 실행기·채점기·DB·목업 브라우저 동작을 검증하는 테스트는 아닙니다.
 
+다이어그램은 11개 SVG와 원본·공통 설정 해시, 문서에 포함한 Mermaid 코드의 일치도 함께 검사합니다. 재생성은 [다이어그램 지침](diagrams/README.md)을 따릅니다. 순수 SVG 텍스트를 사용하며 실제 렌더링 이미지에서 한글 줄바꿈·관계선·글자 잘림을 확인합니다. ERD 필드 사전은 16개 엔터티의 116개 기존 필드를 보존합니다.
+
 ```powershell
 python -m pip install -r docs/tools/requirements.txt
 python docs/tools/check_design.py

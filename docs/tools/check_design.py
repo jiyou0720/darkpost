@@ -3,6 +3,8 @@ import copy
 import hashlib
 import json
 import re
+import subprocess
+import sys
 from collections import Counter
 from datetime import datetime
 from html.parser import HTMLParser
@@ -213,6 +215,7 @@ def main():
             raise ValueError("Malformed group was accepted by design checker")
     check_scoring_fixture()
     check_task_outcomes()
+    subprocess.run([sys.executable, str(DOCS / "tools/render_diagrams.py"), "--check"], check=True)
     print(f"PASS: {len(schemas)} schemas, {len(groups)} pending groups, five JSON examples, three negative groups, scoring fixture, {check_links()} local document links")
     print("Scope: design artifacts only; no production runtime, live API or browser test")
     print("PASS: five goal/task outcomes and five paired transitions")
