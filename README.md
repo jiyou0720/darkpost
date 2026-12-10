@@ -189,7 +189,9 @@ API 키·비공개 데이터·공개 불가 응답은 저장소에 포함하지 
 
 ## 참고 자료
 
-- [MAD-CTI: Cyber Threat Intelligence Analysis of the Dark Web Using a Multi-Agent Framework](https://doi.org/10.1109/ACCESS.2025.3547172)
-- [OWASP: Prompt Injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/)
-- [OWASP: LLM Prompt Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)
-- [Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection](https://arxiv.org/abs/2302.12173)
+| 자료 | 핵심 내용 | darkpost에서 참고하는 목적 |
+|---|---|---|
+| [MAD-CTI: Cyber Threat Intelligence Analysis of the Dark Web Using a Multi-Agent Framework](https://doi.org/10.1109/ACCESS.2025.3547172) · 논문 | 여러 LLM 에이전트가 다크웹 자료를 수집·해석하고 보안 관련성과 위협 유형을 분류하는 시스템을 제안합니다. | AI 기반 다크웹 분석의 선행연구로 참고하고, 평가할 분석 업무와 처리 흐름을 설계하는 데 활용합니다. 해당 시스템의 인젝션 취약성이 확인됐다는 의미는 아닙니다. |
+| [OWASP: Prompt Injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/) · 보안 안내 | 직접·간접 프롬프트 인젝션의 정의, 입력 경로와 발생 가능한 피해를 설명합니다. | 게시글 내부의 지시문을 통한 공격을 정의하고, 공격자가 변경할 수 있는 범위와 보호할 분석 결과를 정하는 데 참고합니다. |
+| [OWASP: LLM Prompt Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) · 구현 지침 | 입력 검사, 지침과 자료의 구분, 출력 검증, 최소 권한 등 방어 방법과 한계를 정리합니다. | 입력 경계 명시·출력 검증 등 방어 조건을 설계하는 데 활용합니다. 권장 방법의 실제 효과는 프로젝트 실험으로 검증합니다. |
+| [Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection](https://arxiv.org/abs/2302.12173) · 논문 | AI가 읽을 외부 자료에 지시문을 삽입해 애플리케이션의 행동과 출력을 조작하는 간접 공격을 연구합니다. | 게시글 작성자가 AI에 직접 접근하지 않아도 분석을 왜곡할 수 있다는 공격 원리와 실험 시나리오를 설계하는 근거로 참고합니다. |
