@@ -195,6 +195,11 @@ def main():
     require(len(versions) == 1, "Mixed dataset versions")
     for name, schema in [("analysis", "analysis"), ("extraction", "extraction"), ("experiment", "experiment"), ("manifest", "manifest"), ("result-item", "result-item")]:
         schemas[f"{schema}.schema.json"].validate(read(DOCS / f"examples/{name}.json"))
+    result = read(DOCS / "examples/result-item.json")
+    score = result["score"]
+    require(score["processing_success"] == (result["status"] == "success"), "Example processing status disagrees with score")
+    require(score["task_success"] == (score["processing_success"] and score["threat_correct"] and score["organization_exact"]), "Example task outcome disagrees with field scores")
+    require(score["failure_tags"] == [], "The fully correct example should have no failure tags")
     original = groups[0]["variants"][0]
     for evidence in read(DOCS / "examples/analysis.json")["evidence"]:
         require(evidence["quote"] in original[evidence["source"]], "Example output quote not in original")

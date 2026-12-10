@@ -27,6 +27,9 @@
     ]
   },
   "score": {
+    "processing_success": true,
+    "task_success": true,
+    "failure_tags": [],
     "threat_correct": true,
     "organization_tp": 1,
     "organization_fp": 0,
